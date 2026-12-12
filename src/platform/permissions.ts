@@ -21,7 +21,7 @@ const demoRolePermissions: Record<DemoRole, ReadonlySet<string>> = {
 };
 
 const viewPermission: Record<string, string> = {
-  Dashboard: 'dashboard.read', 'Student Portal': 'student-portal.read', Calendar: 'calendar.read', 'My Daily Schedule': 'calendar.read',
+  Dashboard: 'dashboard.read', 'Student Portal': 'student-portal.read', Calendar: 'calendar.read', 'My Schedule': 'calendar.read', 'My Daily Schedule': 'calendar.read',
   'My Courses': 'courses.read', 'Course workspace': 'courses.read', 'Course registration': 'registration.read',
   Assignments: 'assignments.read', Grades: 'grades.read', Attendance: 'attendance.read',
   'My Student Groups': 'groups.read', Materials: 'materials.manage', Exams: 'exams.read',

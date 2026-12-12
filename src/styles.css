@@ -130,3 +130,19 @@
 
 /* Keep all student sidebar labels crisp and white on the softened brown. */
 .app-shell.theme-student .sidebar :is(.nav-heading,.course-list-head,.nav-item,.nav-count,.course-nav,.course-nav small,.workspace-label b,.workspace-label small,.workspace-select>svg,.user-mini b,.user-mini small,.user-mini>button,.collapse-btn){color:#fff}
+
+/* Doctor and TA workspace: saturated orange navigation with readable white labels. */
+.app-shell.theme-doctor .sidebar{background:#c94d0b;border-color:#ad4007;color:#fff}
+.app-shell.theme-doctor .sidebar .logo-mark{border-color:#fff}.app-shell.theme-doctor .sidebar .logo-mark span{background:#fff}.app-shell.theme-doctor .sidebar .logo-word,.app-shell.theme-doctor .sidebar .logo-word>span{color:#fff}
+.app-shell.theme-doctor .workspace-select{background:#b84407;border-color:#e17a43}.app-shell.theme-doctor .workspace-label b,.app-shell.theme-doctor .workspace-label small,.app-shell.theme-doctor .workspace-select>svg{color:#fff}.app-shell.theme-doctor .workspace-avatar{background:#fff;color:#a94309}
+.app-shell.theme-doctor .nav-heading,.app-shell.theme-doctor .course-list-head,.app-shell.theme-doctor .nav-item,.app-shell.theme-doctor .course-nav,.app-shell.theme-doctor .course-nav small,.app-shell.theme-doctor .user-mini b,.app-shell.theme-doctor .user-mini small,.app-shell.theme-doctor .user-mini>button,.app-shell.theme-doctor .collapse-btn{color:#fff}
+.app-shell.theme-doctor .nav-item:hover,.app-shell.theme-doctor .course-nav:hover{background:rgba(255,255,255,.14)}.app-shell.theme-doctor .nav-item.active{background:#fff;color:#a94309}.app-shell.theme-doctor .nav-count{background:#fff;color:#a94309}
+.app-shell.theme-doctor .sidebar-course-list,.app-shell.theme-doctor .sidebar-bottom,.app-shell.theme-doctor .user-mini{border-color:rgba(255,255,255,.35)}.app-shell.theme-doctor .sidebar .course-dot,.app-shell.theme-doctor .sidebar .dot-1,.app-shell.theme-doctor .sidebar .dot-2,.app-shell.theme-doctor .sidebar .dot-3{background:#fff}
+
+/* Administrator workspace: monochrome black navigation with white labels. */
+.app-shell.theme-admin .sidebar{background:#171717;border-color:#303030;color:#fff}
+.app-shell.theme-admin .sidebar .logo-mark{border-color:#fff}.app-shell.theme-admin .sidebar .logo-mark span{background:#fff}.app-shell.theme-admin .sidebar .logo-word,.app-shell.theme-admin .sidebar .logo-word>span{color:#fff}
+.app-shell.theme-admin .workspace-select{background:#252525;border-color:#4a4a4a}.app-shell.theme-admin .workspace-label b,.app-shell.theme-admin .workspace-label small,.app-shell.theme-admin .workspace-select>svg{color:#fff}.app-shell.theme-admin .workspace-avatar{background:#fff;color:#171717}
+.app-shell.theme-admin .nav-heading,.app-shell.theme-admin .course-list-head,.app-shell.theme-admin .nav-item,.app-shell.theme-admin .course-nav,.app-shell.theme-admin .course-nav small,.app-shell.theme-admin .user-mini b,.app-shell.theme-admin .user-mini small,.app-shell.theme-admin .user-mini>button,.app-shell.theme-admin .collapse-btn{color:#fff}
+.app-shell.theme-admin .nav-item:hover,.app-shell.theme-admin .course-nav:hover{background:#333}.app-shell.theme-admin .nav-item.active{background:#fff;color:#111}.app-shell.theme-admin .nav-count{background:#fff;color:#111}
+.app-shell.theme-admin .sidebar-course-list,.app-shell.theme-admin .sidebar-bottom,.app-shell.theme-admin .user-mini{border-color:#444}.app-shell.theme-admin .sidebar .course-dot,.app-shell.theme-admin .sidebar .dot-1,.app-shell.theme-admin .sidebar .dot-2,.app-shell.theme-admin .sidebar .dot-3{background:#fff}

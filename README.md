@@ -29,10 +29,11 @@ Authentication and permissions are mock-only for the browser preview. Do not use
 ## Current interface
 
 - Role-select sign-in with student, Doctor/TA, and administrator themes. A saved Black theme applies to both the workspace and sign-in screen.
-- Shared top navigation for Dashboard, role-appropriate Portal, Calendar, and My Daily Schedule across Student, Doctor/TA, and Admin workspaces. Detailed work areas remain in the left navigation; all course shortcuts are in the right-side Courses drawer.
+- Shared top navigation for Dashboard, role-appropriate Portal, Calendar, and My Schedule across Student, Doctor/TA, and Admin workspaces. Detailed work areas remain in the left navigation; all course shortcuts are in the right-side Courses drawer.
+- Student dashboard presents full-width Courses, Upcoming assignments, and warning-only sections, each with controls to reorder the sections. Attendance is shown per course with attended, missed, and rate values instead of a cross-course total.
 - Student portal includes semester course-result and exam-schedule panels plus the course-registration entry point. Grade components follow the approved lab/no-lab weighting; totals are derived and GPA mapping follows the applicable bylaw. The model does not show seat assignments.
 - Student course registration has a one-week window configured by an administrator, auto-closes after seven days, and sends requests into an admin approval queue. The current window and requests are browser-local preview data; server integration should use Semester_ID and section selection before allowing real enrollment.
-- My Daily Schedule shows today’s class times and rooms. Its current timetable is illustrative preview data.
+- My Schedule provides a selectable Sunday–Saturday week view with previous/next week navigation. Timetable and room data are illustrative preview data.
 - Lecture, section, and lab materials are grouped into expandable teaching weeks. Each course workspace includes a Scanning Attendance section with a clear mobile-app-only notice; the website does not request camera access or scan QR codes.
 - Doctor/TA views for courses, groups, materials, grading, attendance, exams, announcements, requests, messages, and calendar.
 - Admin views for semester setup, departments/bylaws, global course catalog and study plans, sections, registration, timetables, exams, semester fees, requests, gate logs, notifications, access control, and reports.

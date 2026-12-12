@@ -127,3 +127,6 @@
 .app-shell.theme-student .stat-card .stat-icon,.app-shell.theme-student .stat-card.lilac .stat-icon,.app-shell.theme-student .stat-card.peach .stat-icon,.app-shell.theme-student .stat-card.sage .stat-icon,.app-shell.theme-student .card-icon{background:#e8d8c8;color:#452c24}
 .app-shell.theme-student .course-0 .course-cover{background:#eee4d8;color:#866550}.app-shell.theme-student .course-1 .course-cover{background:#e7e3ed;color:#79708d}.app-shell.theme-student .course-2 .course-cover{background:#dde8e0;color:#5e8069}
 .app-shell.theme-student .progress-track i{background:#6b4335}.app-shell.theme-student .alert-icon,.app-shell.theme-student .alert-rose .alert-icon{background:#f4e0d7;color:#a84629}.app-shell.theme-student .trend-warn{color:#a84629}.app-shell.theme-student .day.today,.app-shell.theme-student .week-number{background:#e8d8c8;color:#452c24}
+
+/* Keep all student sidebar labels crisp and white on the softened brown. */
+.app-shell.theme-student .sidebar :is(.nav-heading,.course-list-head,.nav-item,.nav-count,.course-nav,.course-nav small,.workspace-label b,.workspace-label small,.workspace-select>svg,.user-mini b,.user-mini small,.user-mini>button,.collapse-btn){color:#fff}

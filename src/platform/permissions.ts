@@ -15,13 +15,13 @@ const demoRolePermissions: Record<DemoRole, ReadonlySet<string>> = {
   admin: new Set([
     'dashboard.read', 'reports.read', 'people.manage', 'semesters.manage', 'departments.manage',
     'courses.manage', 'sections.manage', 'registration.manage', 'timetable.manage', 'exams.manage',
-    'finance.manage', 'finance.read', 'exams.read', 'notifications.read', 'messages.read', 'settings.read', 'requests.review.admin', 'notifications.manage', 'access.manage', 'gates.read',
+    'finance.manage', 'finance.read', 'exams.read', 'calendar.read', 'notifications.read', 'messages.read', 'settings.read', 'requests.review.admin', 'notifications.manage', 'access.manage', 'gates.read',
     'settings.manage',
   ]),
 };
 
 const viewPermission: Record<string, string> = {
-  Dashboard: 'dashboard.read', 'Student Portal': 'student-portal.read', Calendar: 'calendar.read',
+  Dashboard: 'dashboard.read', 'Student Portal': 'student-portal.read', Calendar: 'calendar.read', 'My Daily Schedule': 'calendar.read',
   'My Courses': 'courses.read', 'Course workspace': 'courses.read', 'Course registration': 'registration.read',
   Assignments: 'assignments.read', Grades: 'grades.read', Attendance: 'attendance.read',
   'My Student Groups': 'groups.read', Materials: 'materials.manage', Exams: 'exams.read',
@@ -38,6 +38,7 @@ export function canViewDemoRole(role: DemoRole, view: string, apiPermissions?: r
   if (apiPermissions) {
     const permission = viewPermission[view];
     if (view === 'Course Registration') return role === 'student' ? apiPermissions.includes('registration.read') : apiPermissions.includes('registration.manage');
+    if (view === 'Student Portal' && role !== 'student') return apiPermissions.includes('dashboard.read');
     if (view === 'Finance') return apiPermissions.includes('finance.read') || apiPermissions.includes('finance.manage');
     if (view === 'Exam Schedule') return apiPermissions.includes('exams.read') || apiPermissions.includes('exams.manage');
     const aliases: Record<string, string[]> = {
@@ -51,6 +52,7 @@ export function canViewDemoRole(role: DemoRole, view: string, apiPermissions?: r
   if (role === 'doctor' && view === 'Grades') return permissions.has('grades.manage');
   if (role === 'doctor' && view === 'Attendance') return permissions.has('attendance.manage');
   if (role === 'admin' && view === 'Notifications') return permissions.has('notifications.manage');
+  if (view === 'Student Portal' && role !== 'student') return permissions.has('dashboard.read');
   if (view === 'Course Registration') return role === 'student' ? permissions.has('registration.read') : role === 'admin' && permissions.has('registration.manage');
   if (view === 'Finance') return permissions.has('finance.read') || permissions.has('finance.manage');
   if (view === 'Exam Schedule') return permissions.has('exams.read') || permissions.has('exams.manage');

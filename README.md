@@ -29,8 +29,11 @@ Authentication and permissions are mock-only for the browser preview. Do not use
 ## Current interface
 
 - Role-select sign-in with student, Doctor/TA, and administrator themes. A saved Black theme applies to both the workspace and sign-in screen.
-- Student home, course workspace, academic portal, calendar, assignments, attendance, notifications, messages, and service links.
-- Student portal includes semester course-result and exam-schedule panels. Grade components follow the approved lab/no-lab weighting; totals are derived and GPA mapping follows the applicable bylaw. The model does not show seat assignments.
+- Shared top navigation for Dashboard, role-appropriate Portal, Calendar, and My Daily Schedule across Student, Doctor/TA, and Admin workspaces. Detailed work areas remain in the left navigation; all course shortcuts are in the right-side Courses drawer.
+- Student portal includes semester course-result and exam-schedule panels plus the course-registration entry point. Grade components follow the approved lab/no-lab weighting; totals are derived and GPA mapping follows the applicable bylaw. The model does not show seat assignments.
+- Student course registration has a one-week window configured by an administrator, auto-closes after seven days, and sends requests into an admin approval queue. The current window and requests are browser-local preview data; server integration should use Semester_ID and section selection before allowing real enrollment.
+- My Daily Schedule shows today’s class times and rooms. Its current timetable is illustrative preview data.
+- Lecture, section, and lab materials are grouped into expandable teaching weeks. Each course workspace includes a Scanning Attendance section with a clear mobile-app-only notice; the website does not request camera access or scan QR codes.
 - Doctor/TA views for courses, groups, materials, grading, attendance, exams, announcements, requests, messages, and calendar.
 - Admin views for semester setup, departments/bylaws, global course catalog and study plans, sections, registration, timetables, exams, semester fees, requests, gate logs, notifications, access control, and reports.
 - Academic modules and the student portal load from typed API adapters when configured; without the API they show empty states instead of invented university records, policy thresholds, or fee amounts.
@@ -41,7 +44,8 @@ Authentication and permissions are mock-only for the browser preview. Do not use
 
 ## Architecture and integration
 
-- `src/main.jsx`: app shell, UI, role-specific navigation, and demo route checks.
+- `src/main.jsx`: app shell, shared top navigation, course drawer, role-specific pages and registration approval preview.
+- Registration period dates and sample registration requests use local browser storage for this prototype only. Replace this with server-controlled opening/closing dates, active Semester_ID and section-aware registration validation.
 - `src/services.js`: replaceable mock authentication and sample data adapter for the existing visual prototype.
 - `src/platform/models.ts`: typed contracts for approved academic-domain records. Semester-linked financial records use `Semester_ID`.
 - `src/platform/api.ts`: typed REST client boundary for an ASP.NET Core API; the browser never connects directly to SQL Server. Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` when a compatible API exists. Do not commit `.env.local`; `.gitignore` excludes local environment files.

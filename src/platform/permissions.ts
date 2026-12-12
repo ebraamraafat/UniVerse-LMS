@@ -10,12 +10,12 @@ const demoRolePermissions: Record<DemoRole, ReadonlySet<string>> = {
   doctor: new Set([
     'dashboard.read', 'courses.read', 'groups.read', 'materials.manage', 'assignments.manage',
     'grades.manage', 'attendance.manage', 'exams.read', 'requests.review.instructor',
-    'announcements.manage', 'messages.read', 'calendar.read', 'notifications.read', 'settings.read',
+    'announcements.manage', 'announcements.read', 'messages.read', 'calendar.read', 'notifications.read', 'settings.read',
   ]),
   admin: new Set([
     'dashboard.read', 'reports.read', 'people.manage', 'semesters.manage', 'departments.manage',
     'courses.manage', 'sections.manage', 'registration.manage', 'timetable.manage', 'exams.manage',
-    'finance.manage', 'finance.read', 'exams.read', 'settings.read', 'requests.review.admin', 'notifications.manage', 'access.manage', 'gates.read',
+    'finance.manage', 'finance.read', 'exams.read', 'notifications.read', 'messages.read', 'settings.read', 'requests.review.admin', 'notifications.manage', 'access.manage', 'gates.read',
     'settings.manage',
   ]),
 };
@@ -36,6 +36,10 @@ const viewPermission: Record<string, string> = {
 
 export function canViewDemoRole(role: DemoRole, view: string): boolean {
   const permissions = demoRolePermissions[role];
+  if (role === 'doctor' && view === 'Assignments') return permissions.has('assignments.manage');
+  if (role === 'doctor' && view === 'Grades') return permissions.has('grades.manage');
+  if (role === 'doctor' && view === 'Attendance') return permissions.has('attendance.manage');
+  if (role === 'admin' && view === 'Notifications') return permissions.has('notifications.manage');
   if (view === 'Course Registration') return role === 'student' ? permissions.has('registration.read') : role === 'admin' && permissions.has('registration.manage');
   if (view === 'Finance') return permissions.has('finance.read') || permissions.has('finance.manage');
   if (view === 'Exam Schedule') return permissions.has('exams.read') || permissions.has('exams.manage');

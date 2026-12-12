@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Check, CircleAlert, Clock3, FileCheck2, FileText, GraduationCap, Layers3, LockKeyhole, MapPin, ShieldCheck, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { isApiConfigured } from './platform/api';
+import { loadPlatformRecords, universeApi } from './platform/services';
 
 type PlatformModulePageProps = {
   module: string;
   onNotify: (message: string) => void;
+  role: string;
 };
+
+const semesterScopedModules = new Set(['Course Catalog & Study Plans','Sections','Course Registration','Timetable','Attendance','Grades','Exam Schedule','Exams','Finance']);
 
 type ModuleSpec = {
   eyebrow: string;
@@ -119,20 +123,71 @@ const specs: Record<string, ModuleSpec> = {
   },
 };
 
+specs['Exam Schedule'] = specs.Exams;
+
 function DataCard({ title, children, icon }: { title: string; children: ReactNode; icon: ReactNode }) {
   return <section className="panel platform-card"><div className="platform-card-title"><span className="card-icon">{icon}</span><h2>{title}</h2></div>{children}</section>;
 }
 
-export default function PlatformModulePage({ module, onNotify }: PlatformModulePageProps) {
+function recordTitle(record: Record<string, unknown>, index: number): string {
+  const keys = ['title','courseNameEn','deptNameEn','semesterCode','courseCode','roleName','permissionCode','gateName','requestId','invoiceId','assignmentId'];
+  for (const key of keys) if (typeof record[key] === 'string' && record[key]) return String(record[key]);
+  return String(record.recordType ?? record.sectionId ?? record.examId ?? record.feeStructureId ?? `Record ${index + 1}`);
+}
+
+function recordDetails(record: Record<string, unknown>) {
+  return Object.entries(record).filter(([key, value]) => key !== 'recordType' && typeof value !== 'object' && value !== undefined && value !== null).slice(0, 4);
+}
+
+export default function PlatformModulePage({ module, onNotify, role }: PlatformModulePageProps) {
   const spec = specs[module];
   const [query, setQuery] = useState('');
+  const [semesters, setSemesters] = useState<{semesterId:string;semesterCode:string;academicYear:string}[]>([]);
+  const [semesterId, setSemesterId] = useState('');
+  const [semesterState, setSemesterState] = useState(isApiConfigured && semesterScopedModules.has(module) ? 'loading' : 'ready');
+  const [records, setRecords] = useState<Record<string, unknown>[]>([]);
+  const [recordState, setRecordState] = useState(isApiConfigured ? 'loading' : 'preview');
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
   const fields = useMemo(() => spec?.fields.filter((field) => field.toLowerCase().includes(query.toLowerCase())) ?? [], [spec, query]);
 
+  useEffect(() => {
+    if (!isApiConfigured || !semesterScopedModules.has(module)) { setSemesterState('ready'); return; }
+    let active = true;
+    setSemesterState('loading'); setSemesterId(''); setQuery(''); setError('');
+    universeApi.semesters().then((page) => {
+      if (!active) return;
+      setSemesters(page.items);
+      setSemesterId((current) => current && page.items.some((semester) => semester.semesterId === current) ? current : page.items[0]?.semesterId ?? '');
+      setSemesterState(page.items.length ? 'ready' : 'empty');
+    }).catch((cause: unknown) => {
+      if (active) { setError(cause instanceof Error ? cause.message : 'Could not load semesters.'); setSemesterState('error'); }
+    });
+    return () => { active = false; };
+  }, [module, reload]);
+
+  useEffect(() => {
+    if (!isApiConfigured) { setRecordState('preview'); setRecords([]); return; }
+    if (semesterScopedModules.has(module) && !semesterId) {
+      setRecordState(semesterState === 'loading' ? 'loading' : 'empty');
+      return;
+    }
+    let active = true;
+    setRecordState('loading'); setError('');
+    loadPlatformRecords(module, semesterId || undefined, role).then((items) => {
+      if (active) { setRecords(items); setRecordState(items.length ? 'loaded' : 'empty'); }
+    }).catch((cause: unknown) => {
+      if (active) { setError(cause instanceof Error ? cause.message : 'Could not load records.'); setRecordState('error'); }
+    });
+    return () => { active = false; };
+  }, [module, role, semesterId, semesterState, reload]);
+
   if (!spec) return null;
+  const showSemesterSelect = isApiConfigured && semesterScopedModules.has(module);
 
   return <>
     <div className="page-heading"><div><div className="eyebrow">{spec.eyebrow}</div><h1>{spec.title}</h1><p>{spec.subtitle}</p></div></div>
-    <div className="platform-mode-banner"><span className="platform-mode-icon"><LockKeyhole size={16}/></span><div><b>{isApiConfigured ? 'API connection configured' : 'Preview mode · API not connected'}</b><p>{isApiConfigured ? 'University records will be loaded from the configured API.' : 'This page shows the approved data structure and rules. Connect the ASP.NET Core API to load or change university records.'}</p></div><span className="platform-state">{isApiConfigured ? 'CONNECTED' : 'DEMO'}</span></div>
+    <div className="platform-mode-banner"><span className="platform-mode-icon"><LockKeyhole size={16}/></span><div><b>{isApiConfigured ? 'Connected to the configured API' : 'Preview mode · API not connected'}</b><p>{isApiConfigured ? 'This page reads records through the typed API adapter. Validation and permissions remain on the server.' : 'This page shows the approved data structure and rules. Connect the ASP.NET Core API to load or change university records.'}</p></div><span className="platform-state">{isApiConfigured ? 'API' : 'DEMO'}</span></div>
     <div className="platform-grid">
       <DataCard title="Data model" icon={<Layers3 size={17}/> }>
         <div className="platform-entity">{spec.entity}</div>
@@ -145,15 +200,20 @@ export default function PlatformModulePage({ module, onNotify }: PlatformModuleP
         <DataCard title="Approved rules" icon={<ShieldCheck size={17}/> }>
           <ul className="platform-rules">{spec.rules.map((rule) => <li key={rule}><Check size={14}/><span>{rule}</span></li>)}</ul>
         </DataCard>
-        <DataCard title="Live records" icon={<BookOpen size={17}/> }>
-          <div className="platform-empty-state"><span><CircleAlert size={19}/></span><b>{isApiConfigured ? 'No records returned' : 'No university records loaded'}</b><p>{isApiConfigured ? 'The API returned an empty collection for this module.' : 'No real department names, rates, students, schedules, or policy values are being invented in this preview.'}</p></div>
-          <button className="btn secondary platform-refresh" onClick={() => onNotify(isApiConfigured ? 'Reload the module after the API endpoint is implemented.' : 'Configure VITE_API_BASE_URL and implement the module endpoint to load records.')}><ArrowRight size={14}/> {isApiConfigured ? 'Refresh from API' : 'API setup details'}</button>
+        <DataCard title={isApiConfigured ? 'University records' : 'Live records'} icon={<BookOpen size={17}/> }>
+          {showSemesterSelect && <label className="semester-select"><span>SEMESTER_ID</span><select value={semesterId} onChange={(event) => setSemesterId(event.target.value)} disabled={!semesters.length}><option value="">Select a semester</option>{semesters.map((semester) => <option key={semester.semesterId} value={semester.semesterId}>{semester.semesterCode} · {semester.academicYear}</option>)}</select></label>}
+          {recordState === 'loading' && <div className="platform-empty-state"><span className="loading-pulse"><CircleAlert size={18}/></span><b>Loading records</b><p>Reading the selected data through the API.</p></div>}
+          {recordState === 'error' && <div className="platform-empty-state"><span><CircleAlert size={19}/></span><b>Could not load records</b><p>{error}</p><button className="btn secondary" onClick={() => setReload((current) => current + 1)}>Try again</button></div>}
+          {recordState === 'preview' && <div className="platform-empty-state"><span><CircleAlert size={19}/></span><b>No university records loaded</b><p>No real department names, rates, students, schedules, or policy values are invented in this preview.</p></div>}
+          {recordState === 'empty' && <div className="platform-empty-state"><span><CircleAlert size={19}/></span><b>{semesterState === 'error' ? 'Could not load semesters' : semesterState === 'empty' && showSemesterSelect ? 'No semesters are configured' : 'No records found'}</b><p>{error || 'There are no records for this selection yet.'}</p><button className="btn secondary" onClick={() => setReload((current) => current + 1)}>Try again</button></div>}
+          {recordState === 'loaded' && <div className="platform-record-list">{records.slice(0, 50).map((record, index) => <article className="platform-record" key={String(record.id ?? record.semesterId ?? record.sectionId ?? record.courseId ?? record.roleId ?? record.requestId ?? index)}><b>{recordTitle(record,index)}</b><small>{recordDetails(record).map(([key,value])=>`${key}: ${String(value)}`).join(' · ')}</small></article>)}</div>}
+          {!isApiConfigured&&<button className="btn secondary platform-refresh" onClick={() => onNotify('Set VITE_API_BASE_URL to use the typed endpoint adapter.')}><ArrowRight size={14}/> API setup details</button>}
         </DataCard>
       </div>
     </div>
     {module === 'Finance' && <div className="platform-finance-note"><FileCheck2 size={17}/><div><b>Semester based fee keys</b><p>Rates are keyed by Semester_ID + Dept_ID + Level. Actual amounts stay unset until the university provides approved prices.</p></div></div>}
     {module === 'Timetable' && <div className="platform-finance-note"><CalendarDays size={17}/><div><b>Shared event model</b><p>One lecture event can connect to multiple sections. The UI will not duplicate the shared time slot.</p></div></div>}
-    {module === 'Exams' && <div className="platform-finance-note"><MapPin size={17}/><div><b>Hall assignment model</b><p>Exam_Hall_Students is not part of the approved schema; seat assignment is not shown in this module.</p></div></div>}
+    {(module === 'Exams' || module === 'Exam Schedule') && <div className="platform-finance-note"><MapPin size={17}/><div><b>Hall assignment model</b><p>Exam_Hall_Students is not part of the approved schema; seat assignment is not shown in this module.</p></div></div>}
     <div className="platform-footnote"><GraduationCap size={15}/> Business validation, authorization, transactions, and persistence belong to the ASP.NET Core API and SQL Server.</div>
   </>;
 }

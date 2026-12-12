@@ -1,6 +1,6 @@
 # UniVerse LMS
 
-Responsive UniVerse LMS web prototype for students, Doctor/TA users, and administrators. The current deployment is a preview: sample content is clearly marked, and academic-domain pages show empty states until a university API is connected.
+Responsive UniVerse LMS web client for students, Doctor/TA users, and administrators. It includes preview data for screens not yet connected to an API, plus typed live-data adapters for the academic modules and student portal.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Create a production bundle with `npm run build`; preview it with `npm run preview`.
+Open the local URL printed by Vite. Create a production bundle with `npm run build`; verify TypeScript with `npm run typecheck`; preview it with `npm run preview`.
 
 ## Demo accounts
 
@@ -28,20 +28,24 @@ Authentication and permissions are mock-only for the browser preview. Do not use
 
 ## Current interface
 
-- Role-select sign-in with student, Doctor/TA, and administrator themes.
+- Role-select sign-in with student, Doctor/TA, and administrator themes. A saved Black theme applies to both the workspace and sign-in screen.
 - Student home, course workspace, academic portal, calendar, assignments, attendance, notifications, messages, and service links.
 - Student portal includes semester course-result and exam-schedule panels. Grade components follow the approved lab/no-lab weighting; totals are derived and GPA mapping follows the applicable bylaw. The model does not show seat assignments.
 - Doctor/TA views for courses, groups, materials, grading, attendance, exams, announcements, requests, messages, and calendar.
 - Admin views for semester setup, departments/bylaws, global course catalog and study plans, sections, registration, timetables, exams, semester fees, requests, gate logs, notifications, access control, and reports.
-- Academic-domain pages display approved entities and rules, with empty states instead of invented university records, policy thresholds, or fee amounts.
+- Academic modules and the student portal load from typed API adapters when configured; without the API they show empty states instead of invented university records, policy thresholds, or fee amounts.
+- Other prototype screens remain clearly marked sample data until their page components are connected to the relevant API adapter.
 - Responsive layouts, focus-visible controls, accessible labels, and feedback states.
+- Persisted Light/Black appearance setting, a one-click theme control, sharper contrast, and reduced-motion-aware page transitions.
+- Assignment hand-in flow with an animated paper-to-basket effect, one optional attachment, and a note to the instructor. In preview mode, submitted state is saved locally; files are not uploaded or persisted until the API is connected.
 
 ## Architecture and integration
 
 - `src/main.jsx`: app shell, UI, role-specific navigation, and demo route checks.
 - `src/services.js`: replaceable mock authentication and sample data adapter for the existing visual prototype.
 - `src/platform/models.ts`: typed contracts for approved academic-domain records. Semester-linked financial records use `Semester_ID`.
-- `src/platform/api.ts`: typed REST client boundary for an ASP.NET Core API; the browser never connects directly to SQL Server. Configure `VITE_API_BASE_URL` when a compatible API exists.
+- `src/platform/api.ts`: typed REST client boundary for an ASP.NET Core API; the browser never connects directly to SQL Server. Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` when a compatible API exists. Do not commit `.env.local`; `.gitignore` excludes local environment files.
+- `src/platform/services.ts`: typed API adapters for sign-in/session restore/sign-out, permissions, semesters, courses, study plans, sections, registration, assignments/submissions, timetable, attendance, grades, exams, fees/invoices, requests, and notifications. The adapters define the frontend/backend boundary; UI pages still need to be connected to each live endpoint as the backend is built.
 - `src/platform/permissions.ts`: demo mirror of Role_Permissions, for interface visibility only. The API remains authoritative.
 - `src/PlatformModulePage.tsx`: domain module previews, business rules, and API-not-connected/empty states.
 - `src/styles.css`: responsive components and the agreed student palette (`#795547`, `#5B4036`, `#F2ECE4`, `#FAF8F5`, `#FFFFFF`), with orange/white Doctor/TA and black/gray/white Admin themes.
@@ -59,3 +63,17 @@ Use the approved 37-table baseline and business rules. In particular:
 - Do not insert real department names, fee prices, warning thresholds, or grade boundaries until the university supplies the approved values.
 
 .NET and Flutter toolchains are not part of this web-only project. Implement and configure those services separately before connecting `VITE_API_BASE_URL`.
+
+### Proposed REST contract
+
+The typed adapters assume a versioned `/api/v1` prefix. Implement matching ASP.NET Core endpoints (or update the adapter paths together with the API) for:
+
+- `GET /academic-semesters`, `GET /courses`, `GET /study-plans?semesterId=…`, and `GET /sections?semesterId=…`
+- `GET /departments`, `GET /bylaws`, `GET /roles`, `GET /permissions`, and `GET /role-permissions`
+- `GET|POST /student-enrollments`, with registration validation and attempt history enforced server-side
+- `GET /assignments?semesterId=…` and `POST /assignments/{assignmentId}/submissions` (`multipart/form-data`, one optional attachment)
+- `GET|POST /timetable`, `GET /attendance`, `GET /attendance/sessions`, `POST /attendance/sessions/{sessionId}/check-ins`, `PATCH /attendance/sessions/{sessionId}/records/{studentId}`, and `GET|PUT /grades`
+- `GET /exam-schedule?semesterId=…`, `GET /finance/fee-structures?semesterId=…`, and `GET /student-invoices?semesterId=…`
+- `GET|POST /student-requests`, `PATCH /student-requests/{requestId}/review`, `GET|POST /notifications`, `PATCH /notification-recipients/{recipientId}/read`, `GET /gates/access-logs`, and `GET /me/permissions`
+
+The auth contract also includes `POST /auth/login` (returns the signed-in user and sets a secure, HttpOnly session cookie), `GET /auth/session`, and `POST /auth/logout`. These paths are frontend integration contracts, not a claim that the server already exists. When adding the backend, define/confirm its OpenAPI document, map DTOs to the approved relational schema, and update the adapters and this contract together. API endpoints must derive the acting user from the authenticated session/token; never trust a client-supplied role or student ID for authorization. For a separate API host, configure CORS for the deployed frontend origin, allow credentials, and use secure same-site cookie settings appropriate to that deployment.

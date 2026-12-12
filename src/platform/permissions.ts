@@ -34,7 +34,18 @@ const viewPermission: Record<string, string> = {
   Settings: 'settings.read', 'System settings': 'settings.manage',
 };
 
-export function canViewDemoRole(role: DemoRole, view: string): boolean {
+export function canViewDemoRole(role: DemoRole, view: string, apiPermissions?: readonly string[]): boolean {
+  if (apiPermissions) {
+    const permission = viewPermission[view];
+    if (view === 'Course Registration') return role === 'student' ? apiPermissions.includes('registration.read') : apiPermissions.includes('registration.manage');
+    if (view === 'Finance') return apiPermissions.includes('finance.read') || apiPermissions.includes('finance.manage');
+    if (view === 'Exam Schedule') return apiPermissions.includes('exams.read') || apiPermissions.includes('exams.manage');
+    const aliases: Record<string, string[]> = {
+      Assignments: ['assignments.manage'], Grades: ['grades.manage'], Attendance: ['attendance.manage'],
+      Announcements: ['announcements.manage'], Notifications: ['notifications.manage'], Settings: ['settings.manage'],
+    };
+    return Boolean(permission && (apiPermissions.includes(permission) || aliases[view]?.some((grant) => apiPermissions.includes(grant))));
+  }
   const permissions = demoRolePermissions[role];
   if (role === 'doctor' && view === 'Assignments') return permissions.has('assignments.manage');
   if (role === 'doctor' && view === 'Grades') return permissions.has('grades.manage');

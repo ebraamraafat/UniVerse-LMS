@@ -1,0 +1,44 @@
+export type DemoRole = 'student' | 'doctor' | 'admin';
+
+/** Demo-only mirror of Role_Permissions. Production permissions must come from the API. */
+const demoRolePermissions: Record<DemoRole, ReadonlySet<string>> = {
+  student: new Set([
+    'dashboard.read', 'student-portal.read', 'calendar.read', 'courses.read', 'registration.read',
+    'assignments.read', 'grades.read', 'attendance.read', 'requests.create', 'finance.read',
+    'messages.read', 'announcements.read', 'notifications.read', 'settings.read',
+  ]),
+  doctor: new Set([
+    'dashboard.read', 'courses.read', 'groups.read', 'materials.manage', 'assignments.manage',
+    'grades.manage', 'attendance.manage', 'exams.read', 'requests.review.instructor',
+    'announcements.manage', 'messages.read', 'calendar.read', 'notifications.read', 'settings.read',
+  ]),
+  admin: new Set([
+    'dashboard.read', 'reports.read', 'people.manage', 'semesters.manage', 'departments.manage',
+    'courses.manage', 'sections.manage', 'registration.manage', 'timetable.manage', 'exams.manage',
+    'finance.manage', 'finance.read', 'exams.read', 'settings.read', 'requests.review.admin', 'notifications.manage', 'access.manage', 'gates.read',
+    'settings.manage',
+  ]),
+};
+
+const viewPermission: Record<string, string> = {
+  Dashboard: 'dashboard.read', 'Student Portal': 'student-portal.read', Calendar: 'calendar.read',
+  'My Courses': 'courses.read', 'Course workspace': 'courses.read', 'Course registration': 'registration.read',
+  Assignments: 'assignments.read', Grades: 'grades.read', Attendance: 'attendance.read',
+  'My Student Groups': 'groups.read', Materials: 'materials.manage', Exams: 'exams.read',
+  'Exam Schedule': 'exams.manage', Requests: 'requests.create', 'Student Requests': 'requests.review.admin',
+  Finance: 'finance.read', Messages: 'messages.read', Announcements: 'announcements.read',
+  Notifications: 'notifications.read', People: 'people.manage', 'Academic Semesters': 'semesters.manage',
+  'Departments & Bylaws': 'departments.manage', 'Course Catalog & Study Plans': 'courses.manage',
+  Sections: 'sections.manage', 'Course Registration': 'registration.manage', Timetable: 'timetable.manage',
+  Reports: 'reports.read', 'Access Control': 'access.manage', Gates: 'gates.read',
+  Settings: 'settings.read', 'System settings': 'settings.manage',
+};
+
+export function canViewDemoRole(role: DemoRole, view: string): boolean {
+  const permissions = demoRolePermissions[role];
+  if (view === 'Course Registration') return role === 'student' ? permissions.has('registration.read') : role === 'admin' && permissions.has('registration.manage');
+  if (view === 'Finance') return permissions.has('finance.read') || permissions.has('finance.manage');
+  if (view === 'Exam Schedule') return permissions.has('exams.read') || permissions.has('exams.manage');
+  const permission = viewPermission[view];
+  return permission ? permissions.has(permission) : false;
+}

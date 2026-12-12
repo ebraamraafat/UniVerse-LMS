@@ -1,6 +1,6 @@
 # UniVerse LMS
 
-A responsive learning management system prototype for students, teaching staff, and campus administrators. It currently uses realistic local mock data and role-specific demo authentication, with a small service adapter that can be replaced by an API/database integration.
+Responsive UniVerse LMS web prototype for students, Doctor/TA users, and administrators. The current deployment is a preview: sample content is clearly marked, and academic-domain pages show empty states until a university API is connected.
 
 ## Run locally
 
@@ -12,11 +12,11 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. To make an optimized production bundle, run `npm run build`; preview it with `npm run preview`.
+Open the local URL printed by Vite. Create a production bundle with `npm run build`; preview it with `npm run preview`.
 
 ## Demo accounts
 
-All demo accounts use the password `universe123`.
+All demo accounts use `universe123`.
 
 | Role | Email |
 | --- | --- |
@@ -24,22 +24,38 @@ All demo accounts use the password `universe123`.
 | Doctor / TA | `dr.morgan@universe.edu` |
 | Administrator | `admin@universe.edu` |
 
-The login screen includes role-specific credentials that can be selected to prefill the form. Authentication is a UI prototype only; credentials are stored in the source for demonstration and must never be used for real accounts.
+Authentication and permissions are mock-only for the browser preview. Do not use these credentials for real accounts. Production authorization must be enforced by the API through the approved role/permission mapping.
 
-## Features
+## Current interface
 
-- Role-select login, local session persistence, role-specific navigation, and dashboard themes.
-- Student dashboard with course cards, urgent alerts, deadlines, attendance, week schedule, and notifications.
-- Course workspace with overview, lecture/section/lab materials, assignments, grades, attendance, announcements, discussions, and resources.
-- Student portal with midterm/coursework/final/total grades and exam dates, times, halls, seats, and course codes.
-- Doctor/TA dashboard with courses, groups, materials, grading queue, schedule, and student contacts.
-- Administrator overview with campus activity, department summaries, key indicators, reports, people, and system status.
-- Responsive layouts, keyboard focus styles, accessible labels, empty/help states, search overlay, and action feedback.
+- Role-select sign-in with student, Doctor/TA, and administrator themes.
+- Student home, course workspace, academic portal, calendar, assignments, attendance, notifications, messages, and service links.
+- Student portal includes semester course-result and exam-schedule panels. Grade components follow the approved lab/no-lab weighting; totals are derived and GPA mapping follows the applicable bylaw. The model does not show seat assignments.
+- Doctor/TA views for courses, groups, materials, grading, attendance, exams, announcements, requests, messages, and calendar.
+- Admin views for semester setup, departments/bylaws, global course catalog and study plans, sections, registration, timetables, exams, semester fees, requests, gate logs, notifications, access control, and reports.
+- Academic-domain pages display approved entities and rules, with empty states instead of invented university records, policy thresholds, or fee amounts.
+- Responsive layouts, focus-visible controls, accessible labels, and feedback states.
 
 ## Architecture and integration
 
-- `src/main.jsx` contains the reusable React UI, navigation, and role guards. Each view is selected from the signed-in session’s role; the client-side guard is for demo UX only.
-- `src/services.js` is the replaceable mock data/service adapter. Its exports define stable shapes for users, courses, tasks, alerts, grades, schedule, people, and messages.
-- `src/styles.css` contains the shared responsive design system and the distinct Student (`#795547`, `#5B4036`, `#F2ECE4`, `#FAF8F5`, `#FFFFFF`), Doctor/TA (orange and white), and Admin (black, gray, and white) themes.
+- `src/main.jsx`: app shell, UI, role-specific navigation, and demo route checks.
+- `src/services.js`: replaceable mock authentication and sample data adapter for the existing visual prototype.
+- `src/platform/models.ts`: typed contracts for approved academic-domain records. Semester-linked financial records use `Semester_ID`.
+- `src/platform/api.ts`: typed REST client boundary for an ASP.NET Core API; the browser never connects directly to SQL Server. Configure `VITE_API_BASE_URL` when a compatible API exists.
+- `src/platform/permissions.ts`: demo mirror of Role_Permissions, for interface visibility only. The API remains authoritative.
+- `src/PlatformModulePage.tsx`: domain module previews, business rules, and API-not-connected/empty states.
+- `src/styles.css`: responsive components and the agreed student palette (`#795547`, `#5B4036`, `#F2ECE4`, `#FAF8F5`, `#FFFFFF`), with orange/white Doctor/TA and black/gray/white Admin themes.
 
-For a real deployment, replace `authenticate()` and mock arrays in `src/services.js` with calls to a server API. Enforce authorization and role permissions on the server, use a secure identity provider, store secrets only on the server, and persist records in a database. Suggested entities include users, roles, departments, courses, enrollments, sections, materials, assignments, submissions, grades, attendance, exams, announcements, discussions, messages, and notifications. Keep database credentials in environment variables on the server; do not expose them in the browser bundle. Persist uploads in private object storage and use signed access links. Validate inputs and audit administrative changes.
+## Backend and database handoff
+
+The frontend is not a production LMS backend. The planned integration is a React/TypeScript web client calling REST endpoints in an ASP.NET Core/C# modular monolith, backed by Entity Framework and SQL Server `UniverseDB`; a Flutter mobile client can use the same API. Implement business validation, authorization, transactions, uploads, and audit logging on the server.
+
+Use the approved 37-table baseline and business rules. In particular:
+
+- `Semester_ID` is the key for semester-based fee rates and other semester transactions; do not key fees by academic year.
+- Preserve the shared global `Courses` catalog; curriculum placement belongs in `Study_Plan`.
+- Do not add `Student_Section`, `Academic_Progression_Rules`, `Exam_Halls`, or `Exam_Hall_Students`.
+- Keep attendance verification, grade weights, retake/grade-improvement rules, invoice calculation, request review, notification recipients, and role permission checks on the API using the approved model.
+- Do not insert real department names, fee prices, warning thresholds, or grade boundaries until the university supplies the approved values.
+
+.NET and Flutter toolchains are not part of this web-only project. Implement and configure those services separately before connecting `VITE_API_BASE_URL`.
